@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Design Tokens — The Language of Your Design System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet">
+  <style>
+    /* ── Reset & Base ──────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --color-primary: #42001E;
+      --color-primary-light: #6B1040;
+      --color-primary-muted: #8A3A5E;
+      --color-primary-faint: #C48DA3;
+      --color-bg: #FFFBF5;
+      --color-bg-warm: #FFF5E8;
+      --color-bg-card: #FFFFFF;
+      --color-text: #2D0015;
+      --color-text-secondary: #6B4D5A;
+      --color-accent: #D4446A;
+      --color-success: #2E7D5B;
+      --color-warning: #C4761A;
+      --color-border: #E8D6DD;
+      --font-family: 'Raleway', sans-serif;
+      --space-xs: 0.5rem;
+      --space-sm: 1rem;
+      --space-md: 1.5rem;
+      --space-lg: 2.5rem;
+      --space-xl: 4rem;
+      --space-2xl: 6rem;
+      --radius-sm: 8px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --shadow-sm: 0 2px 8px rgba(66,0,30,0.06);
+      --shadow-md: 0 4px 24px rgba(66,0,30,0.08);
+      --shadow-lg: 0 8px 40px rgba(66,0,30,0.12);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-family);
+      background: var(--color-bg);
+      color: var(--color-text);
+      line-height: 1.7;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Animations ────────────────────────────────────────── */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-40px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(40px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    @keyframes drawLine {
+      from { stroke-dashoffset: 200; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-left {
+      opacity: 0;
+      transform: translateX(-40px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal-left.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .reveal-right {
+      opacity: 0;
+      transform: translateX(40px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal-right.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    /* ── Layout ─────────────────────────────────────────────── */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 var(--space-md);
+    }
+
+    section {
+      padding: var(--space-2xl) 0;
+    }
+
+    /* ── Navigation ────────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: rgba(255, 251, 245, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--color-border);
+      transition: box-shadow 0.3s ease;
+    }
+
+    nav.scrolled {
+      box-shadow: var(--shadow-sm);
+    }
+
+    nav .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+    }
+
+    nav .logo {
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--color-primary);
+      letter-spacing: -0.02em;
+    }
+
+    nav .nav-links {
+      display: flex;
+      gap: var(--space-md);
+      list-style: none;
+    }
+
+    nav .nav-links a {
+      color: var(--color-text-secondary);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    nav .nav-links a:hover {
+      color: var(--color-primary);
+    }
+
+    /* ── Hero ───────────────────────────────────────────────── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding-top: 60px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -200px;
+      right: -200px;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(66,0,30,0.04) 0%, transparent 70%);
+      border-radius: 50%;
+      animation: float 8s ease-in-out infinite;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: -100px;
+      left: -100px;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(212,68,106,0.05) 0%, transparent 70%);
+      border-radius: 50%;
+      animation: float 6s ease-in-out infinite 2s;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      animation: fadeInUp 1s ease;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: var(--color-primary);
+      color: var(--color-bg);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 0.5em 1.5em;
+      border-radius: 100px;
+      margin-bottom: var(--space-lg);
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      font-weight: 900;
+      line-height: 1.1;
+      color: var(--color-primary);
+      letter-spacing: -0.03em;
+      margin-bottom: var(--space-md);
+    }
+
+    .hero h1 span {
+      display: block;
+      background: linear-gradient(135deg, var(--color-accent), var(--color-primary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      color: var(--color-text-secondary);
+      max-width: 600px;
+      margin: 0 auto var(--space-lg);
+      font-weight: 400;
+    }
+
+    .hero-scroll {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--color-primary-muted);
+      font-size: 0.85rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: color 0.2s;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .hero-scroll:hover { color: var(--color-primary); }
+
+    .hero-scroll svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* ── Section Titles ────────────────────────────────────── */
+    .section-number {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--color-accent);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: var(--space-xs);
+    }
+
+    .section-title {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      color: var(--color-primary);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: var(--space-sm);
+    }
+
+    .section-subtitle {
+      font-size: 1.1rem;
+      color: var(--color-text-secondary);
+      max-width: 650px;
+      font-weight: 400;
+    }
+
+    .section-header {
+      margin-bottom: var(--space-xl);
+    }
+
+    .section-header.center {
+      text-align: center;
+    }
+
+    .section-header.center .section-subtitle {
+      margin: 0 auto;
+    }
+
+    /* ── Cards ──────────────────────────────────────────────── */
+    .card {
+      background: var(--color-bg-card);
+      border-radius: var(--radius-md);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--color-border);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .card-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: var(--space-sm);
+      font-size: 1.5rem;
+    }
+
+    .card-icon.primary {
+      background: rgba(66,0,30,0.08);
+      color: var(--color-primary);
+    }
+
+    .card-icon.accent {
+      background: rgba(212,68,106,0.1);
+      color: var(--color-accent);
+    }
+
+    .card-icon.success {
+      background: rgba(46,125,91,0.1);
+      color: var(--color-success);
+    }
+
+    .card-icon.warning {
+      background: rgba(196,118,26,0.1);
+      color: var(--color-warning);
+    }
+
+    .card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--color-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .card p {
+      font-size: 0.95rem;
+      color: var(--color-text-secondary);
+      line-height: 1.65;
+    }
+
+    /* ── What Are Tokens ───────────────────────────────────── */
+    .what-section {
+      background: linear-gradient(180deg, var(--color-bg) 0%, var(--color-bg-warm) 100%);
+    }
+
+    .metaphor-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-lg);
+      align-items: center;
+    }
+
+    .metaphor-visual {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .token-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border);
+      border-radius: 100px;
+      padding: 0.75rem 1.25rem;
+      font-size: 0.9rem;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .token-pill:hover {
+      transform: translateX(8px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .token-pill .token-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 2px solid rgba(0,0,0,0.06);
+    }
+
+    .token-pill .token-name {
+      font-weight: 600;
+      color: var(--color-primary);
+      font-family: 'Courier New', monospace;
+      font-size: 0.8rem;
+    }
+
+    .token-pill .token-value {
+      color: var(--color-text-secondary);
+      font-size: 0.8rem;
+      margin-left: auto;
+    }
+
+    .metaphor-text h3 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--color-primary);
+      margin-bottom: var(--space-sm);
+    }
+
+    .metaphor-text p {
+      color: var(--color-text-secondary);
+      font-size: 1.05rem;
+      margin-bottom: var(--space-sm);
+    }
+
+    .highlight-box {
+      background: rgba(66,0,30,0.04);
+      border-left: 4px solid var(--color-primary);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin-top: var(--space-md);
+    }
+
+    .highlight-box p {
+      font-size: 0.95rem;
+      font-style: italic;
+      color: var(--color-primary-muted);
+    }
+
+    /* ── Problem Section ──────────────────────────────────── */
+    .problem-section {
+      background: var(--color-primary);
+      color: var(--color-bg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .problem-section::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -20%;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(212,68,106,0.15) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .problem-section .section-number {
+      color: var(--color-primary-faint);
+    }
+
+    .problem-section .section-title {
+      color: var(--color-bg);
+    }
+
+    .problem-section .section-subtitle {
+      color: rgba(255,251,245,0.7);
+    }
+
+    .problems-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-md);
+      position: relative;
+      z-index: 1;
+    }
+
+    .problem-card {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-md);
+      padding: var(--space-lg);
+      backdrop-filter: blur(4px);
+      transition: transform 0.3s ease, background 0.3s ease;
+    }
+
+    .problem-card:hover {
+      transform: translateY(-4px);
+      background: rgba(255,255,255,0.12);
+    }
+
+    .problem-card .card-icon {
+      background: rgba(255,255,255,0.12);
+      color: var(--color-bg);
+    }
+
+    .problem-card h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--color-bg);
+      margin-bottom: 0.5rem;
+    }
+
+    .problem-card p {
+      font-size: 0.9rem;
+      color: rgba(255,251,245,0.65);
+      line-height: 1.65;
+    }
+
+    /* ── Before / After ────────────────────────────────────── */
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: var(--space-md);
+      align-items: stretch;
+    }
+
+    .comparison-panel {
+      border-radius: var(--radius-md);
+      padding: var(--space-lg);
+      overflow: hidden;
+    }
+
+    .comparison-panel.before {
+      background: #FFF0F0;
+      border: 2px solid #E8C0C0;
+    }
+
+    .comparison-panel.after {
+      background: #F0FFF5;
+      border: 2px solid #B8E0C8;
+    }
+
+    .comparison-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: var(--space-md);
+      padding: 0.4em 1em;
+      border-radius: 100px;
+    }
+
+    .before .comparison-label {
+      background: rgba(200,50,50,0.1);
+      color: #A03030;
+    }
+
+    .after .comparison-label {
+      background: rgba(46,125,91,0.1);
+      color: var(--color-success);
+    }
+
+    .comparison-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-primary-muted);
+    }
+
+    .comparison-arrow svg {
+      width: 32px;
+      height: 32px;
+    }
+
+    .code-block {
+      background: #1E1E2E;
+      border-radius: var(--radius-sm);
+      padding: var(--space-sm) var(--space-md);
+      font-family: 'Courier New', monospace;
+      font-size: 0.8rem;
+      line-height: 1.8;
+      color: #CDD6F4;
+      overflow-x: auto;
+      margin-bottom: var(--space-sm);
+    }
+
+    .code-block .comment { color: #6C7086; }
+    .code-block .property { color: #89B4FA; }
+    .code-block .value { color: #A6E3A1; }
+    .code-block .string { color: #F9E2AF; }
+    .code-block .keyword { color: #CBA6F7; }
+    .code-block .bad { color: #F38BA8; text-decoration: line-through; opacity: 0.7; }
+
+    .comparison-note {
+      font-size: 0.85rem;
+      color: var(--color-text-secondary);
+      font-style: italic;
+      margin-top: var(--space-xs);
+    }
+
+    .before .comparison-note { color: #A03030; }
+    .after .comparison-note { color: var(--color-success); }
+
+    /* ── Diagram ────────────────────────────────────────────── */
+    .diagram-section {
+      background: var(--color-bg-warm);
+    }
+
+    .diagram-wrapper {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .flow-diagram {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      flex-wrap: wrap;
+    }
+
+    .flow-node {
+      text-align: center;
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--radius-md);
+      min-width: 180px;
+      transition: transform 0.3s ease;
+    }
+
+    .flow-node:hover {
+      transform: scale(1.05);
+    }
+
+    .flow-node.design {
+      background: var(--color-primary);
+      color: var(--color-bg);
+    }
+
+    .flow-node.tokens {
+      background: var(--color-accent);
+      color: white;
+      box-shadow: 0 4px 20px rgba(212,68,106,0.3);
+      position: relative;
+      z-index: 2;
+      padding: var(--space-md) var(--space-xl);
+    }
+
+    .flow-node.code {
+      background: #1E1E2E;
+      color: #CDD6F4;
+    }
+
+    .flow-node-icon {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .flow-node h4 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .flow-node p {
+      font-size: 0.8rem;
+      opacity: 0.8;
+    }
+
+    .flow-arrow {
+      display: flex;
+      align-items: center;
+      padding: 0 var(--space-xs);
+      color: var(--color-primary-muted);
+    }
+
+    .flow-arrow svg {
+      width: 40px;
+      height: 24px;
+    }
+
+    .diagram-caption {
+      text-align: center;
+      margin-top: var(--space-lg);
+      font-size: 0.95rem;
+      color: var(--color-text-secondary);
+      font-weight: 500;
+    }
+
+    /* ── Token Categories ──────────────────────────────────── */
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-md);
+    }
+
+    .category-card {
+      background: var(--color-bg-card);
+      border-radius: var(--radius-md);
+      padding: var(--space-lg);
+      border: 1px solid var(--color-border);
+      text-align: center;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .category-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .category-icon {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto var(--space-sm);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+    }
+
+    .category-card h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--color-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .category-card p {
+      font-size: 0.85rem;
+      color: var(--color-text-secondary);
+      margin-bottom: var(--space-sm);
+    }
+
+    .category-tokens {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .mini-token {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--color-bg);
+      border-radius: var(--radius-sm);
+      padding: 0.4rem 0.75rem;
+      font-size: 0.75rem;
+    }
+
+    .mini-token .name {
+      font-family: 'Courier New', monospace;
+      font-weight: 600;
+      color: var(--color-primary);
+    }
+
+    .mini-token .val {
+      color: var(--color-text-secondary);
+    }
+
+    /* ── Live Demo ──────────────────────────────────────────── */
+    .demo-section {
+      background: var(--color-bg-warm);
+    }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .demo-ui {
+      background: var(--color-bg-card);
+      border-radius: var(--radius-md);
+      padding: var(--space-lg);
+      border: 1px solid var(--color-border);
+      box-shadow: var(--shadow-md);
+    }
+
+    .demo-ui h4 {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--color-text-secondary);
+      margin-bottom: var(--space-md);
+    }
+
+    .demo-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .demo-btn {
+      padding: 0.7em 1.6em;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-family);
+      font-weight: 600;
+      font-size: 0.9rem;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .demo-btn.primary-btn {
+      background: var(--color-primary);
+      color: var(--color-bg);
+    }
+
+    .demo-btn.primary-btn:hover {
+      background: var(--color-primary-light);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(66,0,30,0.2);
+    }
+
+    .demo-btn.secondary-btn {
+      background: transparent;
+      color: var(--color-primary);
+      border-color: var(--color-primary);
+    }
+
+    .demo-btn.secondary-btn:hover {
+      background: rgba(66,0,30,0.04);
+      transform: translateY(-2px);
+    }
+
+    .demo-btn.ghost-btn {
+      background: transparent;
+      color: var(--color-primary-muted);
+    }
+
+    .demo-btn.ghost-btn:hover {
+      color: var(--color-primary);
+      background: rgba(66,0,30,0.04);
+    }
+
+    .demo-text-styles {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--color-border);
+    }
+
+    .text-sample {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .text-sample .sample-text {
+      color: var(--color-primary);
+    }
+
+    .text-sample .sample-token {
+      font-family: 'Courier New', monospace;
+      font-size: 0.7rem;
+      color: var(--color-text-secondary);
+      background: var(--color-bg);
+      padding: 0.2em 0.6em;
+      border-radius: 4px;
+    }
+
+    .demo-tokens-list {
+      background: #1E1E2E;
+      border-radius: var(--radius-md);
+      padding: var(--space-lg);
+      color: #CDD6F4;
+    }
+
+    .demo-tokens-list h4 {
+      color: rgba(255,255,255,0.5);
+    }
+
+    .token-line {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-family: 'Courier New', monospace;
+      font-size: 0.8rem;
+    }
+
+    .token-line:last-child { border-bottom: none; }
+
+    .token-line .token-indicator {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .token-line .tl-name {
+      color: #89B4FA;
+      flex: 1;
+    }
+
+    .token-line .tl-arrow {
+      color: #6C7086;
+    }
+
+    .token-line .tl-value {
+      color: #A6E3A1;
+    }
+
+    /* ── Benefits ────────────────────────────────────────────── */
+    .benefits-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-md);
+    }
+
+    .benefit-card {
+      display: flex;
+      gap: var(--space-md);
+      background: var(--color-bg-card);
+      border-radius: var(--radius-md);
+      padding: var(--space-lg);
+      border: 1px solid var(--color-border);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .benefit-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .benefit-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+
+    .benefit-content h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--color-primary);
+      margin-bottom: 0.3rem;
+    }
+
+    .benefit-content p {
+      font-size: 0.9rem;
+      color: var(--color-text-secondary);
+      line-height: 1.6;
+    }
+
+    .benefit-content .benefit-for {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.2em 0.6em;
+      border-radius: 4px;
+      margin-top: 0.5rem;
+    }
+
+    .benefit-for.designers {
+      background: rgba(212,68,106,0.1);
+      color: var(--color-accent);
+    }
+
+    .benefit-for.developers {
+      background: rgba(46,125,91,0.1);
+      color: var(--color-success);
+    }
+
+    .benefit-for.everyone {
+      background: rgba(66,0,30,0.08);
+      color: var(--color-primary);
+    }
+
+    /* ── Adoption / Workflow ─────────────────────────────────── */
+    .adoption-section {
+      background: var(--color-bg-warm);
+    }
+
+    .steps-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      position: relative;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 60px 1fr;
+      gap: var(--space-md);
+      position: relative;
+    }
+
+    .step-indicator {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .step-number {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--color-primary);
+      color: var(--color-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    .step-line {
+      width: 2px;
+      flex: 1;
+      background: var(--color-border);
+      min-height: 40px;
+    }
+
+    .step:last-child .step-line { display: none; }
+
+    .step-content {
+      background: var(--color-bg-card);
+      border-radius: var(--radius-md);
+      padding: var(--space-md) var(--space-lg);
+      border: 1px solid var(--color-border);
+      margin-bottom: var(--space-md);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .step-content:hover {
+      transform: translateX(8px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .step-content h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--color-primary);
+      margin-bottom: 0.3rem;
+    }
+
+    .step-content p {
+      font-size: 0.9rem;
+      color: var(--color-text-secondary);
+      line-height: 1.6;
+    }
+
+    /* ── Hierarchy Diagram ──────────────────────────────────── */
+    .hierarchy-section {
+      background: var(--color-bg);
+    }
+
+    .hierarchy-diagram {
+      max-width: 700px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .hierarchy-level {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--radius-md);
+      transition: transform 0.3s ease;
+    }
+
+    .hierarchy-level:hover {
+      transform: translateX(8px);
+    }
+
+    .hierarchy-level.global {
+      background: var(--color-primary);
+      color: var(--color-bg);
+    }
+
+    .hierarchy-level.alias {
+      background: var(--color-primary-light);
+      color: var(--color-bg);
+      margin-left: var(--space-lg);
+    }
+
+    .hierarchy-level.component {
+      background: var(--color-accent);
+      color: white;
+      margin-left: calc(var(--space-lg) * 2);
+    }
+
+    .hierarchy-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: rgba(255,255,255,0.2);
+      padding: 0.3em 0.8em;
+      border-radius: 100px;
+      flex-shrink: 0;
+    }
+
+    .hierarchy-example {
+      font-family: 'Courier New', monospace;
+      font-size: 0.85rem;
+      flex: 1;
+    }
+
+    .hierarchy-arrow-text {
+      font-size: 0.8rem;
+      opacity: 0.7;
+      text-align: center;
+    }
+
+    .hierarchy-connector {
+      display: flex;
+      align-items: center;
+      padding-left: calc(var(--space-lg) + 20px);
+      color: var(--color-primary-muted);
+      font-size: 0.8rem;
+      gap: 0.5rem;
+    }
+
+    .hierarchy-connector svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* ── CTA / Conclusion ──────────────────────────────────── */
+    .cta-section {
+      background: var(--color-primary);
+      color: var(--color-bg);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -20%;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(212,68,106,0.2) 0%, transparent 60%);
+      border-radius: 50%;
+    }
+
+    .cta-section::after {
+      content: '';
+      position: absolute;
+      bottom: -30%;
+      right: -10%;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(255,251,245,0.05) 0%, transparent 60%);
+      border-radius: 50%;
+    }
+
+    .cta-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .cta-section .section-title {
+      color: var(--color-bg);
+      margin-bottom: var(--space-sm);
+    }
+
+    .cta-section p {
+      font-size: 1.15rem;
+      color: rgba(255,251,245,0.75);
+      max-width: 600px;
+      margin: 0 auto var(--space-lg);
+    }
+
+    .cta-quote {
+      font-size: 1.3rem;
+      font-weight: 600;
+      font-style: italic;
+      color: var(--color-bg);
+      max-width: 650px;
+      margin: 0 auto var(--space-lg);
+      line-height: 1.5;
+    }
+
+    .cta-quote::before {
+      content: '\201C';
+      font-size: 3rem;
+      line-height: 0;
+      vertical-align: -0.5em;
+      color: var(--color-accent);
+      margin-right: 0.1em;
+    }
+
+    .cta-stats {
+      display: flex;
+      justify-content: center;
+      gap: var(--space-xl);
+      margin-bottom: var(--space-lg);
+    }
+
+    .cta-stat {
+      text-align: center;
+    }
+
+    .cta-stat .stat-number {
+      font-size: 2.5rem;
+      font-weight: 900;
+      color: var(--color-bg);
+      line-height: 1;
+    }
+
+    .cta-stat .stat-label {
+      font-size: 0.8rem;
+      color: rgba(255,251,245,0.6);
+      margin-top: 0.3rem;
+    }
+
+    /* ── Footer ──────────────────────────────────────────────── */
+    footer {
+      background: var(--color-primary);
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding: var(--space-md) 0;
+      text-align: center;
+      color: rgba(255,251,245,0.4);
+      font-size: 0.8rem;
+    }
+
+    /* ── Responsive ──────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .metaphor-grid,
+      .comparison-grid,
+      .demo-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .comparison-arrow {
+        transform: rotate(90deg);
+        padding: var(--space-xs) 0;
+      }
+
+      .problems-grid,
+      .categories-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .benefits-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .flow-diagram {
+        flex-direction: column;
+      }
+
+      .flow-arrow {
+        transform: rotate(90deg);
+      }
+
+      .hierarchy-level.alias { margin-left: var(--space-sm); }
+      .hierarchy-level.component { margin-left: var(--space-md); }
+
+      .cta-stats {
+        flex-direction: column;
+        gap: var(--space-md);
+      }
+
+      nav .nav-links { display: none; }
+
+      section { padding: var(--space-xl) 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav id="navbar">
+    <div class="container">
+      <div class="logo">Design Tokens</div>
+      <ul class="nav-links">
+        <li><a href="#what">What Are They</a></li>
+        <li><a href="#problem">The Problem</a></li>
+        <li><a href="#solution">The Solution</a></li>
+        <li><a href="#benefits">Benefits</a></li>
+        <li><a href="#adoption">Get Started</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero" id="hero">
+    <div class="hero-content">
+      <div class="hero-badge">Design System Fundamentals</div>
+      <h1>
+        The Language of<br>
+        <span>Your Design System</span>
+      </h1>
+      <p>Design tokens are the building blocks that keep every screen, every component, and every team perfectly in sync. Let's discover how.</p>
+      <a href="#what" class="hero-scroll">
+        Scroll to explore
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <!-- What Are Design Tokens -->
+  <section class="what-section" id="what">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-number">01 — Introduction</span>
+        <h2 class="section-title">What Are Design Tokens?</h2>
+        <p class="section-subtitle">Think of them as the shared vocabulary between design and development.</p>
+      </div>
+
+      <div class="metaphor-grid">
+        <div class="metaphor-text reveal-left">
+          <h3>Named Decisions, Not Magic Numbers</h3>
+          <p>A design token is simply a <strong>name</strong> given to a <strong>design decision</strong>. Instead of remembering that a specific maroon is <code>#42001E</code>, you call it <code>color-primary</code>. Instead of memorizing that body text is <code>16px</code>, you say <code>font-size-base</code>.</p>
+          <p>They work like variables in a spreadsheet: change the value in one place, and it updates everywhere at once.</p>
+          <div class="highlight-box">
+            <p>Design tokens are the single source of truth for every visual choice in your product — colors, spacing, typography, shadows, and more.</p>
+          </div>
+        </div>
+        <div class="metaphor-visual reveal-right">
+          <div class="token-pill">
+            <div class="token-swatch" style="background:#42001E;"></div>
+            <span class="token-name">color-primary</span>
+            <span class="token-value">#42001E</span>
+          </div>
+          <div class="token-pill">
+            <div class="token-swatch" style="background:#FFFBF5;"></div>
+            <span class="token-name">color-bg</span>
+            <span class="token-value">#FFFBF5</span>
+          </div>
+          <div class="token-pill">
+            <div class="token-swatch" style="background:linear-gradient(135deg,#eee,#ccc); display:flex; align-items:center; justify-content:center; font-size:0.6rem; color:#666;">Aa</div>
+            <span class="token-name">font-size-base</span>
+            <span class="token-value">16px</span>
+          </div>
+          <div class="token-pill">
+            <div class="token-swatch" style="background:linear-gradient(135deg,#E8D6DD,#fff); display:flex; align-items:center; justify-content:center; font-size:0.7rem; color:#999;">↔</div>
+            <span class="token-name">spacing-md</span>
+            <span class="token-value">24px</span>
+          </div>
+          <div class="token-pill">
+            <div class="token-swatch" style="background:linear-gradient(135deg,#ddd,#bbb); border-radius:4px;"></div>
+            <span class="token-name">radius-md</span>
+            <span class="token-value">16px</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- The Problem -->
+  <section class="problem-section" id="problem">
+    <div class="container">
+      <div class="section-header center reveal">
+        <span class="section-number">02 — The Problem</span>
+        <h2 class="section-title">What Happens Without Tokens?</h2>
+        <p class="section-subtitle">Without a shared system of named values, teams run into these recurring challenges.</p>
+      </div>
+
+      <div class="problems-grid">
+        <div class="problem-card reveal">
+          <div class="card-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+          </div>
+          <h3>Visual Inconsistency</h3>
+          <p>Designers pick slightly different shades. Developers interpret specs differently. You end up with 14 grays and 5 "almost the same" blues across your product.</p>
+        </div>
+        <div class="problem-card reveal">
+          <div class="card-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          </div>
+          <h3>Scaling Nightmares</h3>
+          <p>Need to update a brand color? Good luck finding and replacing it across hundreds of files, screens, and components — without breaking anything.</p>
+        </div>
+        <div class="problem-card reveal">
+          <div class="card-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <h3>Team Miscommunication</h3>
+          <p>Designers say "use the light background." Developers ask: "which one?" Handoff becomes a guessing game of hex codes and pixel values.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Before vs After -->
+  <section id="solution">
+    <div class="container">
+      <div class="section-header center reveal">
+        <span class="section-number">03 — The Solution</span>
+        <h2 class="section-title">Tokens in Action</h2>
+        <p class="section-subtitle">See the difference tokens make — from scattered values to a unified system.</p>
+      </div>
+
+      <div class="comparison-grid reveal">
+        <div class="comparison-panel before">
+          <div class="comparison-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            Without Tokens
+          </div>
+          <div class="code-block">
+            <span class="comment">/* Button styles */</span><br>
+            <span class="property">background</span>: <span class="bad">#42001E</span>;<br>
+            <span class="property">color</span>: <span class="bad">#FFFBF5</span>;<br>
+            <span class="property">padding</span>: <span class="bad">12px 24px</span>;<br>
+            <span class="property">border-radius</span>: <span class="bad">8px</span>;<br>
+            <span class="property">font-size</span>: <span class="bad">14px</span>;<br><br>
+            <span class="comment">/* Card styles */</span><br>
+            <span class="property">background</span>: <span class="bad">#FFFFFF</span>;<br>
+            <span class="property">border</span>: <span class="bad">1px solid #E8D6DD</span>;<br>
+            <span class="property">border-radius</span>: <span class="bad">16px</span>;<br>
+            <span class="property">padding</span>: <span class="bad">32px</span>;
+          </div>
+          <p class="comparison-note">Hard-coded values scattered everywhere — fragile, error-prone, and hard to maintain.</p>
+        </div>
+
+        <div class="comparison-arrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </div>
+
+        <div class="comparison-panel after">
+          <div class="comparison-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+            With Tokens
+          </div>
+          <div class="code-block">
+            <span class="comment">/* Button styles */</span><br>
+            <span class="property">background</span>: <span class="value">var(--color-primary)</span>;<br>
+            <span class="property">color</span>: <span class="value">var(--color-on-primary)</span>;<br>
+            <span class="property">padding</span>: <span class="value">var(--space-sm) var(--space-md)</span>;<br>
+            <span class="property">border-radius</span>: <span class="value">var(--radius-sm)</span>;<br>
+            <span class="property">font-size</span>: <span class="value">var(--font-size-sm)</span>;<br><br>
+            <span class="comment">/* Card styles */</span><br>
+            <span class="property">background</span>: <span class="value">var(--color-surface)</span>;<br>
+            <span class="property">border</span>: <span class="value">1px solid var(--color-border)</span>;<br>
+            <span class="property">border-radius</span>: <span class="value">var(--radius-md)</span>;<br>
+            <span class="property">padding</span>: <span class="value">var(--space-lg)</span>;
+          </div>
+          <p class="comparison-note">Meaningful names — self-documenting, consistent, and instantly updatable.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Flow Diagram -->
+  <section class="diagram-section" id="diagram">
+    <div class="container">
+      <div class="section-header center reveal">
+        <span class="section-number">04 — How It Works</span>
+        <h2 class="section-title">Connecting Design & Code</h2>
+        <p class="section-subtitle">Tokens are the bridge that ensures what designers envision is exactly what developers build.</p>
+      </div>
+
+      <div class="diagram-wrapper reveal">
+        <div class="flow-diagram">
+          <div class="flow-node design">
+            <div class="flow-node-icon">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
+            </div>
+            <h4>Design</h4>
+            <p>Figma, Sketch, etc.</p>
+          </div>
+
+          <div class="flow-arrow">
+            <svg viewBox="0 0 40 24" fill="none">
+              <path d="M4 12h28M28 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <div class="flow-node tokens">
+            <div class="flow-node-icon">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            </div>
+            <h4>Design Tokens</h4>
+            <p>Single Source of Truth</p>
+          </div>
+
+          <div class="flow-arrow">
+            <svg viewBox="0 0 40 24" fill="none">
+              <path d="M4 12h28M28 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <div class="flow-node code">
+            <div class="flow-node-icon">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            </div>
+            <h4>Code</h4>
+            <p>CSS, iOS, Android, etc.</p>
+          </div>
+        </div>
+
+        <p class="diagram-caption">Design decisions flow from design tools → into a shared token file → out to every platform automatically.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Token Categories -->
+  <section id="categories">
+    <div class="container">
+      <div class="section-header center reveal">
+        <span class="section-number">05 — Token Types</span>
+        <h2 class="section-title">What Can Be Tokenized?</h2>
+        <p class="section-subtitle">Almost every visual decision in your design system can be expressed as a token.</p>
+      </div>
+
+      <div class="categories-grid">
+        <div class="category-card reveal">
+          <div class="category-icon" style="background:linear-gradient(135deg, #42001E, #D4446A);">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="10" opacity="0.4"/></svg>
+          </div>
+          <h3>Color</h3>
+          <p>Brand, semantic &amp; interaction colors</p>
+          <div class="category-tokens">
+            <div class="mini-token"><span class="name">color-primary</span><span class="val">#42001E</span></div>
+            <div class="mini-token"><span class="name">color-error</span><span class="val">#D32F2F</span></div>
+            <div class="mini-token"><span class="name">color-surface</span><span class="val">#FFFFFF</span></div>
+          </div>
+        </div>
+
+        <div class="category-card reveal">
+          <div class="category-icon" style="background:linear-gradient(135deg, #2E7D5B, #4CAF80);">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          </div>
+          <h3>Spacing</h3>
+          <p>Consistent rhythm &amp; layout gaps</p>
+          <div class="category-tokens">
+            <div class="mini-token"><span class="name">space-xs</span><span class="val">4px</span></div>
+            <div class="mini-token"><span class="name">space-md</span><span class="val">24px</span></div>
+            <div class="mini-token"><span class="name">space-xl</span><span class="val">64px</span></div>
+          </div>
+        </div>
+
+        <div class="category-card reveal">
+          <div class="category-icon" style="background:linear-gradient(135deg, #C4761A, #E8A040);">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+          </div>
+          <h3>Typography</h3>
+          <p>Font families, sizes &amp; weights</p>
+          <div class="category-tokens">
+            <div class="mini-token"><span class="name">font-size-h1</span><span class="val">2.5rem</span></div>
+            <div class="mini-token"><span class="name">font-weight-bold</span><span class="val">700</span></div>
+            <div class="mini-token"><span class="name">line-height-body</span><span class="val">1.6</span></div>
+          </div>
+        </div>
+
+        <div class="category-card reveal">
+          <div class="category-icon" style="background:linear-gradient(135deg, #5B5EA6, #8B8FD4);">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="6"/></svg>
+          </div>
+          <h3>Border Radius</h3>
+          <p>Consistent rounding for elements</p>
+          <div class="category-tokens">
+            <div class="mini-token"><span class="name">radius-sm</span><span class="val">4px</span></div>
+            <div class="mini-token"><span class="name">radius-md</span><span class="val">8px</span></div>
+            <div class="mini-token"><span class="name">radius-full</span><span class="val">9999px</span></div>
+          </div>
+        </div>
+
+        <div class="category-card reveal">
+          <div class="category-icon" style="background:linear-gradient(135deg, #37474F, #607D8B);">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M2 10h20" opacity="0.5"/></svg>
+          </div>
+          <h3>Shadows</h3>
+          <p>Elevation &amp; depth for layers</p>
+          <div class="category-tokens">
+            <div class="mini-token"><span class="name">shadow-sm</span><span class="val">0 2px 4px…</span></div>
+            <div class="mini-token"><span class="name">shadow-md</span><span class="val">0 4px 12px…</span></div>
+            <div class="mini-token"><span class="name">shadow-lg</span><span class="val">0 8px 24px…</span></div>
+          </div>
+        </div>
+
+        <div class="category-card reveal">
+          <div class="category-icon" style="background:linear-gradient(135deg, #AD1457, #E91E90);">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          </div>
+          <h3>Motion</h3>
+          <p>Animation timing &amp; easing</p>
+          <div class="category-tokens">
+            <div class="mini-token"><span class="name">duration-fast</span><span class="val">150ms</span></div>
+            <div class="mini-token"><span class="name">duration-normal</span><span class="val">300ms</span></div>
+            <div class="mini-token"><span class="name">easing-default</span><span class="val">ease-out</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Token Hierarchy -->
+  <section class="hierarchy-section" id="hierarchy">
+    <div class="container">
+      <div class="section-header center reveal">
+        <span class="section-number">06 — Token Layers</span>
+        <h2 class="section-title">The Token Hierarchy</h2>
+        <p class="section-subtitle">Tokens are organized in layers, from raw values to context-specific names, giving you both flexibility and clarity.</p>
+      </div>
+
+      <div class="hierarchy-diagram reveal">
+        <div class="hierarchy-level global">
+          <span class="hierarchy-badge">Global</span>
+          <span class="hierarchy-example">maroon-900 → #42001E</span>
+          <span class="hierarchy-arrow-text">Raw palette values</span>
+        </div>
+        <div class="hierarchy-connector">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M10 2v16M6 14l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          References global tokens
+        </div>
+        <div class="hierarchy-level alias">
+          <span class="hierarchy-badge">Alias</span>
+          <span class="hierarchy-example">color-primary → {maroon-900}</span>
+          <span class="hierarchy-arrow-text">Semantic meaning</span>
+        </div>
+        <div class="hierarchy-connector" style="padding-left: calc(var(--space-lg) * 1.5 + 20px);">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M10 2v16M6 14l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          References alias tokens
+        </div>
+        <div class="hierarchy-level component">
+          <span class="hierarchy-badge">Component</span>
+          <span class="hierarchy-example">button-bg → {color-primary}</span>
+          <span class="hierarchy-arrow-text">UI-specific context</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live Demo: UI Components -->
+  <section class="demo-section" id="demo">
+    <div class="container">
+      <div class="section-header center reveal">
+        <span class="section-number">07 — See It Live</span>
+        <h2 class="section-title">Tokens Powering Real UI</h2>
+        <p class="section-subtitle">Every element below is styled using design tokens — no hard-coded values.</p>
+      </div>
+
+      <div class="demo-grid reveal">
+        <div class="demo-ui">
+          <h4>UI Components</h4>
+          <div class="demo-buttons">
+            <button class="demo-btn primary-btn">Primary Action</button>
+            <button class="demo-btn secondary-btn">Secondary</button>
+            <button class="demo-btn ghost-btn">Ghost Link</button>
+          </div>
+          <div class="demo-text-styles">
+            <div class="text-sample">
+              <span class="sample-text" style="font-size:2rem; font-weight:800;">Heading 1</span>
+              <span class="sample-token">font-size-h1</span>
+            </div>
+            <div class="text-sample">
+              <span class="sample-text" style="font-size:1.4rem; font-weight:700;">Heading 2</span>
+              <span class="sample-token">font-size-h2</span>
+            </div>
+            <div class="text-sample">
+              <span class="sample-text" style="font-size:1rem; font-weight:400;">Body text for reading</span>
+              <span class="sample-token">font-size-body</span>
+            </div>
+            <div class="text-sample">
+              <span class="sample-text" style="font-size:0.8rem; font-weight:500; color:var(--color-text-secondary);">Caption / small text</span>
+              <span class="sample-token">font-size-caption</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo-tokens-list">
+          <h4>Underlying Tokens</h4>
+          <div class="token-line">
+            <div class="token-indicator" style="background:#42001E;"></div>
+            <span class="tl-name">--color-primary</span>
+            <span class="tl-arrow">→</span>
+            <span class="tl-value">#42001E</span>
+          </div>
+          <div class="token-line">
+            <div class="token-indicator" style="background:#FFFBF5;"></div>
+            <span class="tl-name">--color-on-primary</span>
+            <span class="tl-arrow">→</span>
+            <span class="tl-value">#FFFBF5</span>
+          </div>
+          <div class="token-line">
+            <div class="token-indicator" style="background:#E8D6DD;"></div>
+            <span class="tl-name">--color-border</span>
+            <span class="tl-arrow">→</span>
+            <span class="tl-value">#E8D6DD</span>
+          </div>
+          <div class="token-line">
+            <div class="token-indicator" style="background:linear-gradient(90deg,#eee 8px,transparent 0); background-size:16px 100%;"></div>
+            <span class="tl-name">--space-sm</span>
+            <span class="tl-arrow">→</span>
+            <span class="tl-value">16px</span>
+          </div>
+          <div class="token-line">
+            <div class="token-indicator" style="background:linear-gradient(90deg,#eee 12px,transparent 0); background-size:24px 100%;"></div>
+            <span class="tl-name">--space-md</span>
+            <span class="tl-arrow">→</span>
+            <span class="tl-value">24px</span>
+          </div>
+          <div class="token-line">
+            <div class="token-indicator" style="border-radius:4px; border:2px solid #89B4FA; width:12px; height:12px;"></div>
+            <span class="tl-name">--radius-sm</span>
+            <span class="tl-arrow">→</span>
+            <span class="tl-value">8px</span>
+          </div>
+          <div class="token-line">
+            <div class="token-indicator" style="border-radius:8px; border:2px solid #89B4FA; width:12px; height:12px;"></div>
+            <span class="tl-name">--radius-md</span>
+            <span class="tl-arrow">→</span>
+            <span class="tl-value">16px</span>
+          </div>
+          <div class="token-line">
+            <div class="token-indicator" style="background:rgba(0,0,0,0.15); box-shadow:0 2px 6px rgba(0,0,0,0.2); width:12px; height:12px; border-radius:2px;"></div>
+            <span class="tl-name">--shadow-md</span>
+            <span class="tl-arrow">→</span>
+            <span class="tl-value">0 4px 24px…</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Benefits -->
+  <section id="benefits">
+    <div class="container">
+      <div class="section-header center reveal">
+        <span class="section-number">08 — Why It Matters</span>
+        <h2 class="section-title">Benefits for Everyone</h2>
+        <p class="section-subtitle">Design tokens create value at every level — for designers, developers, and the product itself.</p>
+      </div>
+
+      <div class="benefits-grid">
+        <div class="benefit-card reveal-left">
+          <div class="benefit-icon" style="background:rgba(212,68,106,0.1); color:var(--color-accent);">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div class="benefit-content">
+            <h3>Pixel-Perfect Consistency</h3>
+            <p>Every screen and component uses the exact same values. No more "almost right" colors or spacing.</p>
+            <span class="benefit-for designers">Designers</span>
+          </div>
+        </div>
+
+        <div class="benefit-card reveal-right">
+          <div class="benefit-icon" style="background:rgba(46,125,91,0.1); color:var(--color-success);">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </div>
+          <div class="benefit-content">
+            <h3>Effortless Scalability</h3>
+            <p>Change a token once and it updates across every platform, page, and component automatically.</p>
+            <span class="benefit-for developers">Developers</span>
+          </div>
+        </div>
+
+        <div class="benefit-card reveal-left">
+          <div class="benefit-icon" style="background:rgba(66,0,30,0.08); color:var(--color-primary);">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div class="benefit-content">
+            <h3>Smoother Collaboration</h3>
+            <p>Designers and developers speak the same language. "Use <code>color-primary</code>" replaces ambiguous descriptions.</p>
+            <span class="benefit-for everyone">Everyone</span>
+          </div>
+        </div>
+
+        <div class="benefit-card reveal-right">
+          <div class="benefit-icon" style="background:rgba(196,118,26,0.1); color:var(--color-warning);">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          </div>
+          <div class="benefit-content">
+            <h3>Faster Delivery</h3>
+            <p>Less time debating values, less rework, fewer design-to-code mismatches. Ship features faster.</p>
+            <span class="benefit-for everyone">Everyone</span>
+          </div>
+        </div>
+
+        <div class="benefit-card reveal-left">
+          <div class="benefit-icon" style="background:rgba(91,94,166,0.1); color:#5B5EA6;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </div>
+          <div class="benefit-content">
+            <h3>Multi-Platform Support</h3>
+            <p>One token definition generates CSS variables, iOS values, Android resources, and more — from a single source.</p>
+            <span class="benefit-for developers">Developers</span>
+          </div>
+        </div>
+
+        <div class="benefit-card reveal-right">
+          <div class="benefit-icon" style="background:rgba(173,20,87,0.1); color:#AD1457;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg>
+          </div>
+          <div class="benefit-content">
+            <h3>Theming & Dark Mode</h3>
+            <p>Swap an entire theme by changing one set of token values — light mode, dark mode, or seasonal themes, instantly.</p>
+            <span class="benefit-for designers">Designers</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Adoption / Getting Started -->
+  <section class="adoption-section" id="adoption">
+    <div class="container">
+      <div class="section-header center reveal">
+        <span class="section-number">09 — Getting Started</span>
+        <h2 class="section-title">How to Adopt Tokens</h2>
+        <p class="section-subtitle">A practical roadmap for integrating design tokens into your team's workflow.</p>
+      </div>
+
+      <div class="steps-timeline">
+        <div class="step reveal">
+          <div class="step-indicator">
+            <div class="step-number">1</div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step-content">
+            <h3>Audit Your Current Styles</h3>
+            <p>Collect every color, font size, spacing value, and shadow used across your product. Identify duplicates, near-duplicates, and inconsistencies. You'll likely find 30+ shades of gray where you only need 6.</p>
+          </div>
+        </div>
+
+        <div class="step reveal">
+          <div class="step-indicator">
+            <div class="step-number">2</div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step-content">
+            <h3>Define Your Token Set</h3>
+            <p>Consolidate those values into a clean, organized set of tokens with clear names. Start simple — colors, typography, and spacing cover 80% of what you need.</p>
+          </div>
+        </div>
+
+        <div class="step reveal">
+          <div class="step-indicator">
+            <div class="step-number">3</div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step-content">
+            <h3>Set Up in Figma</h3>
+            <p>Use Figma's Variables or a plugin like Tokens Studio to create your tokens in your design tool. Designers will reference token names instead of raw values going forward.</p>
+          </div>
+        </div>
+
+        <div class="step reveal">
+          <div class="step-indicator">
+            <div class="step-number">4</div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step-content">
+            <h3>Sync with Development</h3>
+            <p>Export tokens into a shared format (JSON) and use tools like Style Dictionary to generate CSS variables, iOS constants, or Android resources. Same truth, every platform.</p>
+          </div>
+        </div>
+
+        <div class="step reveal">
+          <div class="step-indicator">
+            <div class="step-number">5</div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step-content">
+            <h3>Adopt Gradually &amp; Iterate</h3>
+            <p>Start with new components and pages. Gradually migrate existing ones. Add governance: when someone needs a new value, it goes through the token system — not a one-off override.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Conclusion / CTA -->
+  <section class="cta-section" id="conclusion">
+    <div class="container">
+      <div class="cta-content reveal">
+        <span class="section-number" style="color:var(--color-primary-faint);">10 — The Big Picture</span>
+        <h2 class="section-title">One Language. Every Screen. Every Team.</h2>
+
+        <div class="cta-stats">
+          <div class="cta-stat">
+            <div class="stat-number">1</div>
+            <div class="stat-label">Source of Truth</div>
+          </div>
+          <div class="cta-stat">
+            <div class="stat-number">∞</div>
+            <div class="stat-label">Platforms Supported</div>
+          </div>
+          <div class="cta-stat">
+            <div class="stat-number">0</div>
+            <div class="stat-label">Guessing Games</div>
+          </div>
+        </div>
+
+        <p class="cta-quote">Design tokens turn your design system from a collection of guidelines into a living, breathing, automatically enforced standard.</p>
+
+        <p>When design and code share the same vocabulary, consistency becomes the default — not the exception. Tokens eliminate ambiguity, reduce errors, and free your team to focus on what matters: building great experiences.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p>Design Tokens Presentation — Built to inspire your design system journey</p>
+    </div>
+  </footer>
+
+  <!-- Scroll Reveal Script -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const nav = document.getElementById('navbar');
+      const reveals = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      }, {
+        threshold: 0.15,
+        rootMargin: '0px 0px -40px 0px'
+      });
+
+      reveals.forEach(el => observer.observe(el));
+
+      let lastScroll = 0;
+      window.addEventListener('scroll', () => {
+        const scrollY = window.scrollY;
+        if (scrollY > 20) {
+          nav.classList.add('scrolled');
+        } else {
+          nav.classList.remove('scrolled');
+        }
+        lastScroll = scrollY;
+      }, { passive: true });
+    });
+  </script>
+</body>
+</html>
